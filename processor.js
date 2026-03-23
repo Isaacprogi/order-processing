@@ -7,11 +7,16 @@ class OrderProcessor extends EventEmitter {
   }
 
   placeOrder(orderData) {
-    orderData.forEach((order) => {
+    // normalize input → always an array
+    const orders = Array.isArray(orderData) ? orderData : [orderData];
+
+    orders.forEach((order) => {
       const { orderNumber, lineItems } = order;
 
+      // PROCESSING_STARTED
       this.emit("PROCESSING_STARTED", orderNumber);
 
+      // check empty lineItems
       if (!lineItems || lineItems.length === 0) {
         this.emit("PROCESSING_FAILED", {
           orderNumber,
@@ -20,6 +25,7 @@ class OrderProcessor extends EventEmitter {
         return;
       }
 
+      // validate stock
       for (let item of lineItems) {
         const stockItem = stockData.find(
           (stock) => stock.id === item.itemId
@@ -35,6 +41,7 @@ class OrderProcessor extends EventEmitter {
         }
       }
 
+      // success
       this.emit("PROCESSING_SUCCESS", orderNumber);
     });
   }
